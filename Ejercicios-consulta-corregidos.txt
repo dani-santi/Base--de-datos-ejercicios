@@ -1,0 +1,208 @@
+BASE DE DATOS TIENDA
+(copiar de whattsapp)
+
+/*Ejercicio monotabla*/
+/*lista los nombres de los productos*/
+SELECT nombre FROM producto;
+
+/*listar los nombres y los precios de los productos */
+SELECT nombre, precio FROM producto;
+
+/*listar todos los productos*/
+SELECT * FROM producto;
+
+/*El nombre y el precio de los productos en euros y en dolares*/
+SELECT nombre, precio AS euros, ROUND(precio * 1.06,2) AS dolares FROM producto;
+
+/*productos que tengan un precio mayor de 500 euros*/
+SELECT * FROM producto WHERE precio > 500;
+
+/*productos que tengan un precio entre 200 y 500*/
+Forma 1
+SELECT * FROM producto WHERE precio >=200 AND precio <= 500;
+
+Forma 2
+SELECT * FROM producto BETWEEN 200 AND 500;
+
+/*listado de los productos que no empiezan por D*/
+SELECT nombre FROM producto
+WHERE nombre NOT LIKE 'd%' OR 'D%';
+
+/* Lista el identificador de los fabricantes de la tabla de productos que tienen productos
+eliminando los identificadores que tienen numero repetido*/
+SELECT DISTINCT id_fabricante FROM producto;
+
+/* Lista nombre fabricante orden descendente*/
+SELECT nombre FROM fabricante ORDER BY nombre DESC;
+
+/* Devuelve una lista con las 5 primeras filas tabla de fabricantes*/
+SELECT * FROM fabricante
+LIMIT 5;
+
+/* Devuelve 2 filas a partir de la cuarta fila de la tabla de fabricantes*/
+SELECT * FROM fabricante
+LIMIT 2 OFFSET 4;
+
+/*Lista el nombre y el precio del producto más barato*/
+SELECT nombre, precio FROM producto
+ORDER BY precio ASC LIMIT 1;
+
+/*Nombre de los productos con un precio menor o igual que 120*/
+SELECT nombre FROM producto
+WHERE precio <=120;
+
+/*listar los productos cuyo identificador del fabricante sea 1, 3 o 5*/
+SELECT * FROM producto
+WHERE id_fabricante IN (1, 3, 5);
+
+/*listar nombres de los fabricantes cuyo nombre empiece por S mayuscula*/
+SELECT nombre FROM fabricante
+WHERE nombre LIKE 'S%';
+
+/*nombres fabricantes que terminan por la letra e*/
+SELECT nombre FROM fabricante
+WHERE nombre LIKE '%e';
+
+/*nombres fabricantes que contienen la letra w*/
+SELECT nombre FROM fabricante
+WHERE nombre LIKE '%w%';
+
+/*nombres fabricantes que tengan 4 letras*/
+SELECT nombre FROM fabricante
+WHERE nombre LIKE '____';
+
+/*nombres de productos que contienen la palabra monitor y precio inferior a 215 euros*/
+SELECT nombre FROM producto
+WHERE nombre LIKE '%monitor%' AND precio < 215;
+
+/*Ejercicio multitabla*/
+
+/*Lista de nombre de productos y nombre del fabricante*/
+Forma 1 - con WHERE
+SELECT producto.nombre AS nombreProducto, fabricante.nombre AS nombreFabricante 
+FROM producto, fabricante
+WHERE producto.id_fabricante = fabricante.id;
+
+Forma 2 - con JOIN
+SELECT producto.nombre AS nombreProducto, fabricante.nombre AS nombreFabricante
+FROM producto JOIN fabricante 
+ON producto.id_fabricante = fabricante.id;
+
+/*Recuerda: Siempre vas a igualar claves primarias con claves foráneas.*/
+
+BASE DE DATOS EMPLEADOS Y DEPARTAMENTOS
+(copiar de whattsapp)
+
+/*Consultas monotabla y multitabla*/
+
+/*Devuelve los nombres y el presupuesto de los departamentos cuyo presupuesto sea superior a 150000*/
+SELECT nombre, presupuesto 
+FROM departamento
+WHERE presupuesto >= 150000;
+
+/*Devuelve un listado con los empleados y los datos de los departamentos donde trabaja cada uno. 
+Ordena el resultado, en primer lugar por el nombre del departamento (en orden alfabético) y en 
+segundo lugar por los apellidos y el nombre de los empleados.*/
+SELECT * 
+FROM empleado, departamento
+WHERE empleado.id_departamento = departamento.id
+ORDER BY departamento.nombre ASC, empleado.apellido1 ASC, 
+empleado.apellido2 ASC;
+
+/*Devuelve el nombre del departamento donde trabaja el empleado con nif 38382980M.*/
+SELECT departamento.nombre 
+FROM empleado, departamento
+WHERE departamento.id = empleado.id_departamento
+AND empleado.nif = "38382980M";
+
+/*VERSION INNER JOIN, incluyendo nombre y apellido1*/
+SELECT
+  e.nombre AS emleado,
+  e.apellido1 AS empleado,
+  d.nombre AS departamento
+FROM departamento AS d
+INNER JOIN empleado AS e
+  ON d.id = e.id_departamento
+WHERE e.nif = '38382980M';
+
+/*Devuelve el nombre del departamento donde trabaja el empleado Pepe Ruiz Santana.*/
+SELECT departamento.nombre 
+FROM empleado, departamento
+WHERE departamento.id = empleado.id_departamento
+AND empleado.nombre = "Pepe" 
+AND empleado.apellido1 = "Ruiz" 
+AND empleado.apellido2 = "Santana";
+
+/*Devuelve el listado de los empleados que trabajan en el departamento de I+D. Ordena el resultado alfabéticamente.*/
+SELECT empleado.*
+FROM empleado, departamento
+WHERE departamento.id = empleado.id_departamento 
+AND departamento.nombre = "I+D"
+ORDER BY empleado.nombre;
+
+/*Devuelve el listado de los datos de los empleados que trabajan en el departamento de
+sistemas, contabilidad o I+D. Ordena alfabeticamente.*/
+SELECT empleado.*
+FROM empleado, departamento
+WHERE departamento.id = empleado.id_departamento 
+AND departamento.nombre IN ('Sistemas', 'Contabilidad', 'I+D')
+ORDER BY empleado.nombre;
+
+/*OTRA OPCION DEL ANTERIOR*/
+SELECT e.*, d.nombre AS departamento
+FROM empleado AS e
+INNER JOIN departamento AS d
+	ON e.id_departamento = d.id
+WHERE d.nombre IN ('Sistemas', 'Contabilidad', 'I+D')
+ORDER BY e.apellido1, e.apellido2, e.nombre;
+
+/*Devuelve el listado con el nombre de los departamentos donde existe algun empleados
+cuyo segundo apellido sea NULL. No repetidos.*/
+SELECT DISTINCT departamento.nombre
+FROM empleado, departamento
+WHERE departamento.id = empleado.id_departamento 
+AND empleado.apellido2 IS NULL;
+
+BASES DE DATOS VENTAS
+(copiar Whattsapp)
+
+/*Devuelve un listado que muestre todos los pedidos que ha realizado cada cliente. Todos los datos de los pedidos y el cliente. Ordenado alfabeticamente por cliente*/
+SELECT pedido.*, cliente.*
+FROM pedido, cliente 
+WHERE pedido.id_cliente = cliente.id
+ORDER BY cliente.nombre;
+
+/*OTRA OPCION DEL ANTERIOR*/
+SELECT
+	c.*,
+	p.*
+FROM cliente AS c
+INNER JOIN pedido AS p
+	ON c.id = p.id_cliente
+ORDER BY c.nombre, c.apellido1 ASC;
+
+/*Devuelve un listado que muestre todos los clientes, con todos los pedidos que han realizado y con los datos de los comerciales asociados a cada pedido*/
+/*Para poder mostrar los datos, siempre lo hacemos a través de sus relaciones. Si tenemos tablas
+que no se relacionan, simplemente lo haremos a través de las tablas con las que se relacionan.*/
+SELECT cliente.*, pedido.*, comercial.*
+FROM pedido, cliente, comercial 
+WHERE cliente.id = pedido.id_cliente
+AND comercial.id = pedido.id_comercial;
+
+===============================================================
+/*Devuelve un listado de todos los clientes que realizaron un pedido en 2017, cuya cantidad esté entre 300 y 1000 euros // YEAR(fecha)*/
+SELECT cliente.* /*¿Qué quiero escribir?*/
+FROM pedido, cliente /*¿Qué tablas necesito para filtrar los datos que quiero?*/
+WHERE cliente.id = pedido.id_cliente /*Una vez que tengo las tablas, las conecto*/
+AND YEAR(pedido.fecha) = 2017 /*¿Cuales son las condiciones que debo tener en cuenta?*/
+AND pedido.total BETWEEN 300 AND 1000;
+===============================================================
+
+/*Devuelve el nombre y los apellidos de todos los comerciales que han participado en algun pedido que ha realizado Maria Santana Moreno*/
+SELECT comercial.nombre, comercial.apellido1, comercial.apellido2
+FROM comercial, cliente, pedido
+WHERE comercial.id = pedido.id_comercial
+AND cliente.id = pedido.id_cliente
+AND cliente.nombre = "María"
+AND cliente.apellido1 = "Santana"
+AND cliente.apellido2 = "Moreno";
